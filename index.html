@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thanga Lakshmi S — Embedded Systems & IoT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pcb-dark: #0d1f18;
+    --pcb-dark-2: #123024;
+    --copper: #c8834a;
+    --copper-bright: #e2a06a;
+    --solder: #8fae7f;
+    --paper: #eef1ec;
+    --paper-2: #e4e8e0;
+    --ink: #13201a;
+    --ink-soft: #4a5850;
+    --white: #fbfbf9;
+    --radius: 18px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif; letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{text-decoration:none;color:inherit;}
+  img{max-width:100%;display:block;}
+  section{position:relative;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+  ::selection{background:var(--copper); color:var(--white);}
+
+  /* ---------- scroll reveal ---------- */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    padding:20px 0;
+    transition:background .3s ease, padding .3s ease, box-shadow .3s ease;
+  }
+  nav.scrolled{
+    background:rgba(13,31,24,0.92);
+    backdrop-filter:blur(8px);
+    padding:14px 0;
+    box-shadow:0 4px 24px rgba(0,0,0,.15);
+  }
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; max-width:1180px; margin:0 auto; padding:0 32px;}
+  .logo-chip{
+    display:flex; align-items:center; gap:10px;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:15px;
+    color:var(--white); letter-spacing:.02em;
+  }
+  .logo-chip .pins{
+    width:30px;height:22px; border:1.5px solid var(--copper-bright); border-radius:4px;
+    position:relative; flex-shrink:0;
+  }
+  .logo-chip .pins::before,.logo-chip .pins::after{
+    content:""; position:absolute; top:50%; width:5px; height:1.5px; background:var(--copper-bright); transform:translateY(-50%);
+  }
+  .logo-chip .pins::before{left:-6px;}
+  .logo-chip .pins::after{right:-6px;}
+  .nav-links{display:flex; gap:36px; align-items:center;}
+  .nav-links a{
+    font-size:14px; color:var(--white); opacity:.85;
+    position:relative; padding-bottom:2px;
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:-2px; width:0; height:1px; background:var(--copper-bright);
+    transition:width .25s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--copper); color:var(--pcb-dark);
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13.5px;
+    padding:11px 20px; border-radius:100px; border:none; cursor:pointer;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px); background:var(--copper-bright);}
+  .btn.ghost{background:transparent; border:1.5px solid rgba(255,255,255,.35); color:var(--white);}
+  .btn.ghost:hover{background:rgba(255,255,255,.08); border-color:var(--copper-bright);}
+  .btn-arrow{width:16px; height:16px; display:inline-block;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:linear-gradient(180deg,var(--pcb-dark),var(--pcb-dark-2));
+    border-radius:0 0 40px 40px;
+    padding:150px 0 90px;
+    position:relative;
+    overflow:hidden;
+  }
+  .circuit-bg{position:absolute; inset:0; opacity:.35; pointer-events:none;}
+  .hero-grid{
+    display:grid; grid-template-columns:1.1fr .9fr; gap:50px; align-items:center;
+    position:relative; z-index:2;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--solder);
+    display:flex; align-items:center; gap:8px; margin-bottom:18px;
+  }
+  .eyebrow::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--solder); box-shadow:0 0 0 3px rgba(143,174,127,.2);}
+  .hero h1{
+    font-size:clamp(38px,5vw,62px); color:var(--white); font-weight:700; line-height:1.08; margin-bottom:22px;
+  }
+  .hero h1 span{color:var(--copper-bright);}
+  .hero p.lead{color:rgba(255,255,255,.72); font-size:16.5px; max-width:480px; margin-bottom:34px;}
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+
+  .chip-board{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:var(--radius);
+    padding:28px;
+    position:relative;
+  }
+  .chip-board .board-label{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:rgba(255,255,255,.4);
+    text-transform:uppercase; letter-spacing:.12em; margin-bottom:16px;
+  }
+  .chip-row{display:flex; flex-wrap:wrap; gap:10px;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--white);
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+    padding:9px 14px; border-radius:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .chip::before{content:""; width:6px; height:6px; background:var(--copper-bright); border-radius:1px;}
+
+  .hero-stats{
+    display:flex; gap:0; margin-top:26px; border-top:1px solid rgba(255,255,255,.1); padding-top:22px;
+  }
+  .stat{flex:1; padding-right:16px;}
+  .stat .num{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; color:var(--copper-bright);}
+  .stat .lbl{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:rgba(255,255,255,.55); margin-top:2px;}
+
+  /* trust strip */
+  .trust{padding:26px 0 6px; text-align:center;}
+  .trust span{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:rgba(255,255,255,.35); letter-spacing:.1em; text-transform:uppercase;}
+
+  /* ---------- SECTION HEADERS ---------- */
+  .eyebrow-light{
+    font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:#5b7a63;
+    display:inline-flex; align-items:center; gap:8px; margin-bottom:16px;
+  }
+  .eyebrow-light::before{content:""; width:8px; height:8px; border-radius:50%; background:#5b7a63;}
+  .sec-title{font-size:clamp(28px,3.4vw,40px); font-weight:700; margin-bottom:18px;}
+
+  /* ---------- ABOUT ---------- */
+  .about{padding:110px 0 90px;}
+  .about-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:60px; align-items:start;}
+  .about p.body-text{color:var(--ink-soft); font-size:15.5px; margin-bottom:14px; max-width:480px;}
+  .about-side{
+    background:var(--white); border:1px solid #dde3d8; border-radius:var(--radius); padding:26px;
+  }
+  .side-line{display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid #e5e9e0; font-size:14px;}
+  .side-line:last-child{border-bottom:none;}
+  .side-line .k{color:var(--ink-soft);}
+  .side-line .v{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13.5px;}
+  .side-title{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--copper); margin-bottom:10px;
+  }
+  .contact-info-title{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--copper-bright); margin-bottom:4px;
+  }
+  .nav-icons{display:flex; align-items:center; gap:10px; margin-left:18px;}
+  .nav-icons a{
+    width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); transition:background .2s ease, border-color .2s ease;
+  }
+  .nav-icons a:hover{background:rgba(255,255,255,.12); border-color:var(--copper-bright);}
+
+  /* ---------- SKILLS (breadboard) ---------- */
+  .skills{padding:0 0 100px;}
+  .board{
+    background:var(--pcb-dark); border-radius:var(--radius); padding:40px;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .board-groups{display:grid; grid-template-columns:repeat(3,1fr); gap:26px;}
+  .group-card{background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:22px;}
+  .group-card h4{color:var(--copper-bright); font-family:'IBM Plex Mono',monospace; font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:14px;}
+  .group-card .chip-row .chip{background:rgba(255,255,255,.05);}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline-sec{padding:0 0 100px;}
+  .timeline{position:relative; padding-left:30px;}
+  .timeline::before{content:""; position:absolute; left:5px; top:6px; bottom:6px; width:2px; background:repeating-linear-gradient(180deg,var(--copper) 0 6px, transparent 6px 12px);}
+  .t-item{position:relative; padding-bottom:38px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{content:""; position:absolute; left:-30px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--paper); border:3px solid var(--copper);}
+  .t-item .t-date{font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--copper); margin-bottom:6px; display:block;}
+  .t-item h4{font-size:18px; margin-bottom:6px;}
+  .t-item p{color:var(--ink-soft); font-size:14.5px; max-width:600px;}
+  .t-item .t-org{font-size:13.5px; color:var(--ink-soft); font-weight:600;}
+
+  /* ---------- PROJECTS ---------- */
+  .projects{padding:0 0 100px;}
+  .proj-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:24px;}
+  .proj-card{
+    background:var(--white); border:1px solid #dde3d8; border-radius:var(--radius);
+    padding:0; overflow:hidden; transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .proj-card:hover{transform:translateY(-4px); box-shadow:0 16px 40px rgba(20,40,30,.1);}
+  .proj-head{
+    background:var(--pcb-dark-2); padding:26px 26px 40px; position:relative;
+  }
+  .proj-head .p-icon{
+    width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,.08);
+    display:flex; align-items:center; justify-content:center; margin-bottom:14px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .proj-head h3{color:var(--white); font-size:20px;}
+  .proj-body{padding:22px 26px 26px;}
+  .proj-body p{color:var(--ink-soft); font-size:14.5px; margin-bottom:16px;}
+  .tag-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .tag{font-family:'IBM Plex Mono',monospace; font-size:12px; background:var(--paper-2); padding:6px 11px; border-radius:6px; color:var(--ink);}
+
+  /* ---------- CERTS ---------- */
+  .certs{padding:0 0 100px;}
+  .cert-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+  .cert-item{
+    background:var(--white); border:1px solid #dde3d8; border-radius:12px; padding:18px 20px;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  .cert-item .c-name{font-size:14.5px; font-weight:600;}
+  .cert-item .c-org{font-size:13px; color:var(--ink-soft);}
+  .cert-item .c-year{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--copper); flex-shrink:0;}
+
+  .workshop-row{display:flex; gap:14px; margin-top:14px; flex-wrap:wrap;}
+  .workshop-chip{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; background:var(--paper-2);
+    padding:10px 16px; border-radius:100px; border:1px solid #d5dccd;
+  }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  .contact{
+    background:linear-gradient(180deg,var(--pcb-dark-2),var(--pcb-dark));
+    border-radius:40px 40px 0 0;
+    padding:100px 0 50px;
+    margin-top:20px;
+    color:var(--white);
+  }
+  .contact-grid{display:grid; grid-template-columns:1.2fr .8fr; gap:50px; align-items:center;}
+  .contact h2{font-size:clamp(30px,4vw,46px); margin-bottom:16px;}
+  .contact p.lead{color:rgba(255,255,255,.7); font-size:16px; max-width:440px; margin-bottom:28px;}
+  .contact-info{display:flex; flex-direction:column; gap:16px;}
+  .c-row{display:flex; align-items:center; gap:12px; font-size:14.5px;}
+  .c-row .ic{width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .c-row a{color:var(--white); opacity:.9;}
+  .c-row a:hover{opacity:1; color:var(--copper-bright);}
+  .footer-bottom{
+    display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid rgba(255,255,255,.1); margin-top:60px; padding-top:26px;
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(255,255,255,.4); flex-wrap:wrap; gap:10px;
+  }
+
+  /* responsive */
+  @media (max-width:860px){
+    .hero-grid, .about-grid, .contact-grid{grid-template-columns:1fr;}
+    .board-groups, .proj-grid, .cert-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+    .hero-stats{flex-wrap:wrap; gap:16px;}
+    .stat{flex:1 1 40%;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{transition:none; opacity:1; transform:none;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-icons">
+      <a href="mailto:thangalakshmi0180@gmail.com" aria-label="Email Thanga Lakshmi" title="Email me">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+      </a>
+      <a href="https://linkedin.com/in/thangalakshmi-s-291a82324" target="_blank" rel="noopener" aria-label="LinkedIn profile" title="LinkedIn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="2"><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/><path d="M8 9h4v2a4 4 0 0 1 8 0v9h-4v-8a2 2 0 0 0-4 0v8H8z"/></svg>
+      </a>
+    </div>
+    <a class="btn ghost" href="#contact">Get in touch</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+  <svg class="circuit-bg" viewBox="0 0 1200 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#c8834a" stroke-width="1.4" fill="none" opacity="0.55">
+      <path d="M0,120 H260 V60 H520 V180 H760"/>
+      <path d="M0,340 H180 V420 H460 V300 H900 V420 H1200"/>
+      <path d="M100,700 V560 H380 V620 H700 V500 H1000 V620 H1200"/>
+      <path d="M1200,90 H980 V220 H1200"/>
+    </g>
+    <g fill="#8fae7f" opacity="0.7">
+      <circle cx="260" cy="120" r="4"/><circle cx="520" cy="60" r="4"/><circle cx="760" cy="180" r="4"/>
+      <circle cx="180" cy="340" r="4"/><circle cx="460" cy="420" r="4"/><circle cx="900" cy="300" r="4"/>
+      <circle cx="380" cy="700" r="4"/><circle cx="700" cy="620" r="4"/><circle cx="1000" cy="500" r="4"/>
+      <circle cx="980" cy="90" r="4"/>
+    </g>
+  </svg>
+
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Hey, I'm Thanga Lakshmi —</div>
+      <h1>Electronics Engineer building <span>embedded &amp; IoT</span> systems that work in the real world.</h1>
+      <p class="lead">Final-year ECE student with practical experience across microcontrollers, sensor interfacing, and connected devices — from prototype to working demo.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#projects">View my projects <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        <a class="btn ghost" href="resume.pdf" download id="downloadResumeBtn" onclick="return downloadResume(event)">Download resume</a>
+        <a class="btn ghost" href="resume.pdf" target="_blank" rel="noopener" id="viewResumeBtn" onclick="return viewResume(event)">View resume</a>
+      </div>
+      <div id="resumeError" style="display:none; margin-top:12px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#e07a5f;"></div>
+
+      <div class="hero-stats">
+        <div class="stat"><div class="num">2027</div><div class="lbl mono">GRAD. YEAR</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl mono">INTERNSHIPS</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl mono">CORE PROJECTS</div></div>
+        <div class="stat"><div class="num">5+</div><div class="lbl mono">CERTIFICATIONS</div></div>
+      </div>
+    </div>
+
+    <div class="chip-board">
+      <div class="board-label">// core stack</div>
+      <div class="chip-row">
+        <div class="chip">C</div>
+        <div class="chip">Python</div>
+        <div class="chip">SQL</div>
+        <div class="chip">Arduino</div>
+        <div class="chip">ESP8266</div>
+        <div class="chip">MATLAB</div>
+        <div class="chip">IoT / Blynk</div>
+        <div class="chip">Xilinx</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust wrap">
+    <span>Currently learning — PCB Design (2026)</span>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <div class="eyebrow-light">Behind the build</div>
+      <h2 class="sec-title">Practical experience, not just theory.</h2>
+      <p class="body-text">I'm a final-year Electronics and Communication Engineering student with practical exposure to embedded systems, IoT, and microcontroller programming — gained through internships and academic projects, not just classroom study.</p>
+      <p class="body-text">I like taking a system from idea to something you can actually hold and switch on: wiring the hardware, writing the firmware, and connecting it to an app or platform that makes it usable.</p>
+      <a class="btn" style="background:var(--copper); margin-top:8px;" href="#contact">Let's build something together <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="about-side reveal">
+      <h4 class="side-title">Education Snapshot</h4>
+      <div class="side-line"><span class="k">Degree</span><span class="v">B.E. ECE, 2023–2027</span></div>
+      <div class="side-line"><span class="k">Institution</span><span class="v">Akshaya College of Engg. &amp; Tech.</span></div>
+      <div class="side-line"><span class="k">CGPA</span><span class="v">6.9</span></div>
+      <div class="side-line"><span class="k">HSC</span><span class="v">71%</span></div>
+      <div class="side-line"><span class="k">SSLC</span><span class="v">100%</span></div>
+      <div class="side-line"><span class="k">Languages</span><span class="v">Tamil, English</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills" id="skills">
+  <div class="wrap">
+    <div class="eyebrow-light reveal">Toolkit</div>
+    <h2 class="sec-title reveal">What I build with</h2>
+    <div class="board reveal">
+      <div class="board-groups">
+        <div class="group-card">
+          <h4>Programming</h4>
+          <div class="chip-row">
+            <div class="chip">C</div><div class="chip">Python</div><div class="chip">SQL</div><div class="chip">Digital Electronics</div>
+          </div>
+        </div>
+        <div class="group-card">
+          <h4>Embedded &amp; IoT</h4>
+          <div class="chip-row">
+            <div class="chip">Arduino</div><div class="chip">ESP8266</div><div class="chip">Sensor Interfacing</div><div class="chip">Blynk</div>
+          </div>
+        </div>
+        <div class="group-card">
+          <h4>Tools</h4>
+          <div class="chip-row">
+            <div class="chip">MATLAB</div><div class="chip">Xilinx</div><div class="chip">EDA Playground</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-sec">
+  <div class="wrap">
+    <div class="eyebrow-light reveal">Experience</div>
+    <h2 class="sec-title reveal">Where I've applied it</h2>
+    <div class="timeline reveal">
+      <div class="t-item">
+        <span class="t-date mono">JUL – AUG 2025</span>
+        <h4>Embedded Systems &amp; IoT Intern</h4>
+        <span class="t-org">Emiglitz Technologies</span>
+        <p>Gained practical experience in embedded systems and microcontroller programming through real-time application development.</p>
+      </div>
+      <div class="t-item">
+        <span class="t-date mono">FEB – MAR 2024</span>
+        <h4>Embedded Systems Intern</h4>
+        <span class="t-org">Maruthi Technology</span>
+        <p>Practical experience in microcontroller programming, sensor interfacing, and real-time embedded system development.</p>
+      </div>
+      <div class="t-item">
+        <span class="t-date mono">2023 – 2027</span>
+        <h4>B.E. Electronics &amp; Communication Engineering</h4>
+        <span class="t-org">Akshaya College of Engineering and Technology</span>
+        <p>CGPA 6.9. Coursework and lab work spanning digital electronics, embedded systems, and communication systems.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="wrap">
+    <div class="eyebrow-light reveal">Projects</div>
+    <h2 class="sec-title reveal">Things I've built end-to-end</h2>
+    <div class="proj-grid reveal">
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="p-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </div>
+          <h3>Mobile App Controlled Smart Door Lock</h3>
+        </div>
+        <div class="proj-body">
+          <p>An IoT-based smart lock enabling real-time remote locking and unlocking via a mobile app — built with ESP8266, a relay module, and the Blynk platform for secure, convenient access control.</p>
+          <div class="tag-row">
+            <span class="tag">ESP8266</span><span class="tag">Relay Module</span><span class="tag">Blynk</span><span class="tag">2026</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="p-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="1.8"><rect x="4" y="8" width="16" height="10" rx="2"/><circle cx="8.5" cy="13" r="1.2" fill="#e2a06a"/><circle cx="15.5" cy="13" r="1.2" fill="#e2a06a"/><path d="M9 8V5h6v3"/></svg>
+          </div>
+          <h3>Mobile Control Robot</h3>
+        </div>
+        <div class="proj-body">
+          <p>A robot operated remotely via smartphone over Bluetooth/Wi-Fi, enabling remote navigation — built while gaining practical experience in embedded systems, motor control, and wireless communication.</p>
+          <div class="tag-row">
+            <span class="tag">Bluetooth</span><span class="tag">Wi-Fi</span><span class="tag">Motor Control</span><span class="tag">2023</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTS -->
+<section class="certs">
+  <div class="wrap">
+    <div class="eyebrow-light reveal">Continued learning</div>
+    <h2 class="sec-title reveal">Certifications &amp; training</h2>
+    <div class="cert-grid reveal">
+      <div class="cert-item"><div><div class="c-name">AI Foundations Associate</div><div class="c-org">Oracle University</div></div><div class="c-year mono">2025</div></div>
+      <div class="cert-item"><div><div class="c-name">Arduino Training</div><div class="c-org">EduPyramids · SINE, IIT Bombay</div></div><div class="c-year mono">2025</div></div>
+      <div class="cert-item"><div><div class="c-name">Modeling Structures with Analytical Modeler</div><div class="c-org">Bentley Education</div></div><div class="c-year mono">2025</div></div>
+      <div class="cert-item"><div><div class="c-name">MongoDB Basics</div><div class="c-org">MongoDB University</div></div><div class="c-year mono">2025</div></div>
+      <div class="cert-item"><div><div class="c-name">Embedded Systems and IoT</div><div class="c-org">Course Certificate</div></div><div class="c-year mono">2025</div></div>
+      <div class="cert-item"><div><div class="c-name">PCB Design (Foundation)</div><div class="c-org">In progress</div></div><div class="c-year mono">2026</div></div>
+    </div>
+    <div class="workshop-row reveal">
+      <div class="workshop-chip">AI &amp; IoT for Revolutionizing Industries — Enthu Technology Solutions</div>
+      <div class="workshop-chip">5-Day Verilog HDL &amp; SystemVerilog — Taras Systems and Solutions</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="wrap contact-grid">
+    <div>
+      <h2>Looking for internship &amp; entry-level opportunities in embedded systems and IoT.</h2>
+      <p class="lead">I'm eager to apply my technical skills on a real team, learn from industry professionals, and keep building. Let's talk.</p>
+      <a class="btn" href="mailto:thangalakshmi0180@gmail.com">Email me <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="contact-info">
+      <h4 class="contact-info-title">Direct contact</h4>
+      <div class="c-row"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><a href="tel:+916369760180">+91 63697 60180</a></div>
+      <div class="c-row"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg></span><a href="mailto:thangalakshmi0180@gmail.com">thangalakshmi0180@gmail.com</a></div>
+      <div class="c-row"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2a06a" stroke-width="2"><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/><path d="M8 9h4v2a4 4 0 0 1 8 0v9h-4v-8a2 2 0 0 0-4 0v8H8z"/></svg></span><a href="https://linkedin.com/in/thangalakshmi-s-291a82324" target="_blank" rel="noopener">linkedin.com/in/thangalakshmi-s-291a82324</a></div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Thanga Lakshmi S. Built for placement season.</span>
+    <span>Coimbatore, Tamil Nadu · IN</span>
+  </div>
+</section>
+
+<script>
+  const RESUME_PATH = 'resume.pdf';
+  const resumeErrorBox = document.getElementById('resumeError');
+
+  function showResumeError() {
+    resumeErrorBox.style.display = 'block';
+    resumeErrorBox.textContent =
+      '⚠ resume.pdf could not be found. Make sure resume.pdf is uploaded in the exact same folder as this HTML file, with that exact filename.';
+  }
+
+  function hideResumeError() {
+    resumeErrorBox.style.display = 'none';
+  }
+
+  // Checks the file actually exists at RESUME_PATH before letting the browser navigate/download.
+  async function checkResumeExists() {
+    try {
+      const res = await fetch(RESUME_PATH, { method: 'HEAD', cache: 'no-store' });
+      return res.ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  async function viewResume(e) {
+    e.preventDefault();
+    const exists = await checkResumeExists();
+    if (!exists) { showResumeError(); return false; }
+    hideResumeError();
+    window.open(RESUME_PATH, '_blank', 'noopener');
+    return false;
+  }
+
+  async function downloadResume(e) {
+    e.preventDefault();
+    const exists = await checkResumeExists();
+    if (!exists) { showResumeError(); return false; }
+    hideResumeError();
+    const a = document.createElement('a');
+    a.href = RESUME_PATH;
+    a.download = 'Thanga_Lakshmi_S_Resume.pdf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return false;
+  }
+
+  // nav shadow on scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
